@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Débitos de Transportadoras</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f6f8;--sf:#fff;--tx:#1c2430;--mu:#667085;--bd:#dfe3ea;--ac:#0e7490;--ac2:#e0f7fb;--ok:#1a7f4b;--okb:#e1f5ea;--wa:#a35d00;--wab:#fff0d6;--er:#b42318;--erb:#fde7e5;--pu:#6b3fb5;--pub:#efe8fb;--te:#0b7285;--teb:#dff4f7;--gr:#475467;--grb:#eceff3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161c;--sf:#1b212a;--tx:#e6e9ef;--mu:#98a2b3;--bd:#2d3643;--ac:#22d3ee;--ac2:#0f3138;--ok:#5fd394;--okb:#12301f;--wa:#f5b14c;--wab:#3a2a0d;--er:#ff8d84;--erb:#401a17;--pu:#b9a0f0;--pub:#2c2243;--te:#59d0e4;--teb:#10303a;--gr:#b4bdca;--grb:#262e39}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161c;--sf:#1b212a;--tx:#e6e9ef;--mu:#98a2b3;--bd:#2d3643;--ac:#22d3ee;--ac2:#0f3138;--ok:#5fd394;--okb:#12301f;--wa:#f5b14c;--wab:#3a2a0d;--er:#ff8d84;--erb:#401a17;--pu:#b9a0f0;--pub:#2c2243;--te:#59d0e4;--teb:#10303a;--gr:#b4bdca;--grb:#262e39}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--sf);border-bottom:1px solid var(--bd);border-top:4px solid var(--ac)}
+h1{font-size:18px;margin:0;color:var(--ac)}h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+button{font:inherit;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p{color:#06242b}}:root[data-theme="dark"] button.p{color:#06242b}button.d{color:var(--er)}button:hover{filter:brightness(.96)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.k span{color:var(--mu);font-size:12px}.k b{display:block;font-size:19px}.k i{font-style:normal;font-size:12px;color:var(--mu)}
+.k.er b{color:var(--er)}.k.wa b{color:var(--wa)}.k.pu b{color:var(--pu)}.k.ok b{color:var(--ok)}
+#fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+input,select,textarea{font:inherit;width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx)}
+label{display:block;font-size:12px;color:var(--mu)}label input,label select,label textarea{margin-top:3px;color:var(--tx)}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:900px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font-size:12px;color:var(--mu);font-weight:600;background:var(--bg)}tbody tr{cursor:pointer}tbody tr:hover{background:var(--ac2)}td.n,th.n{text-align:right}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;margin-right:4px}
+.s-Pendente{background:var(--grb);color:var(--gr)}.s-Cobrado{background:var(--ac2);color:var(--ac)}.s-Sem{background:var(--wab);color:var(--wa)}.s-Contestado{background:var(--pub);color:var(--pu)}.s-Acordo{background:var(--teb);color:var(--te)}.s-Pago{background:var(--okb);color:var(--ok)}.s-Venc{background:var(--erb);color:var(--er)}
+.em{padding:30px;text-align:center;color:var(--mu)}.note{font-size:12px;color:var(--mu);margin:8px 0}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:20}
+#md{background:var(--bg);border-radius:12px;width:100%;max-width:860px;padding:18px;border:1px solid var(--bd)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+h3{margin:18px 0 8px;font-size:14px}.li{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr)) auto;gap:6px;align-items:end;margin-bottom:6px;padding:8px;background:var(--sf);border:1px solid var(--bd);border-radius:8px}
+.hs{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--sf)}
+.ft{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}.sd{font-size:15px}
+body{display:flex;min-height:100vh}
+aside{width:220px;flex:none;background:#0b2a33;color:#d9f3f8;display:flex;flex-direction:column;padding:16px 10px;position:sticky;top:0;height:100vh}
+.lg{display:flex;gap:10px;align-items:center;padding:0 6px 22px}.lg i{width:38px;height:38px;border-radius:10px;background:var(--ac);color:#fff;display:grid;place-items:center;font:700 20px system-ui}.lg b{letter-spacing:.18em}.lg small{display:block;font-size:11px;color:#8fc4cf}
+.nv{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;color:#d9f3f8;margin-bottom:6px;padding:11px 12px;font-weight:600}.nv.on{background:#14505e;border-color:#1b6677}
+.us{margin-top:auto;border-top:1px solid #1b4953;padding:12px 6px;font-size:13px}.us small{display:block;color:#8fc4cf}
+.cn{flex:1;min-width:0}.tp{padding:16px 24px;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;color:var(--mu)}.tp b{color:var(--tx)}
+.hero{position:relative;overflow:hidden;border-radius:14px;padding:30px 34px;margin-bottom:22px;color:#fff;background:linear-gradient(120deg,#083344,#0e7490)}
+.hero small{letter-spacing:.14em;font-weight:700;color:#67e8f9;font-size:12px}.hero h2{font-size:42px;line-height:1.05;margin:8px 0 12px;max-width:420px}.hero p{margin:0;opacity:.9}.hero svg{position:absolute;right:50px;top:50%;transform:translateY(-50%)}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:12px}.sh h2{margin:0;font-size:20px}.sh p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.pn{background:var(--sf);border:1px solid var(--bd);border-radius:12px;margin-bottom:20px;overflow:hidden}.ph{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--bd)}.ph h2{margin:0;font-size:19px}.ph p{margin:2px 0 0;color:var(--mu);font-size:13px}.pill{background:var(--ac2);color:var(--ac);padding:4px 12px;border-radius:99px;font-weight:700;font-size:13px}
+.pn #fl{padding:16px 20px;margin:0}label.bt{display:inline-block;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer;font-size:14px}.li a{color:var(--ac);word-break:break-all}.pn .tw{border:0;border-radius:0}
+.k{position:relative}.k em{position:absolute;right:12px;top:10px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;background:var(--ac2);color:var(--ac)}
+@media(max-width:760px){body{display:block}aside{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;padding:10px}.lg{padding:0 10px 0 0}.us{display:none}.nv{width:auto;margin:0 4px 0 0}.hero h2{font-size:30px}.hero svg{display:none}}
+</style></head><body>
+<aside><div class="lg"><i>C</i><div><b>CARRARO</b><small>LOGÍSTICA · FINANCEIRO</small></div></div>
+<button class="nv" data-v="geral" onclick="ir('geral')">▦ Visão geral</button><button class="nv" data-v="cob" onclick="ir('cob')">▤ Cobranças</button><button class="nv" data-v="conc" onclick="ir('conc')">⚖ Conciliação</button>
+<div class="us"><b id="un">Logística · Financeiro</b><small id="md0"></small></div></aside>
+<div class="cn"><div class="tp"><span>Logística / <b id="bc">Visão geral</b></span><span>🔒 Acesso restrito</span></div>
+<main>
+<div id="vg"><div class="hero"><small>— LOGÍSTICA E FINANCEIRO</small><h2>Débitos de transportadoras</h2><p>Acompanhe cobranças, evidências e recebimentos em um só lugar.</p><svg width="260" height="260" viewBox="0 0 260 260" fill="none" stroke="#67e8f9" stroke-opacity=".35"><circle cx="130" cy="130" r="124"/><circle cx="130" cy="130" r="86"/><rect x="70" y="80" width="120" height="100" rx="18" fill="#0e7490" fill-opacity=".6" stroke="#a5f3fc" stroke-opacity=".6" transform="rotate(-5 130 130)"/><g stroke="#a5f3fc" stroke-width="3" stroke-opacity=".9"><path d="M92 112h42v36H92zM134 124h20l10 12v12h-30"/><circle cx="108" cy="152" r="7"/><circle cx="150" cy="152" r="7"/></g></svg></div>
+<div class="sh"><div><h2>Resumo financeiro</h2><p>Valores consolidados das cobranças selecionadas.</p></div><div><button id="bx" style="display:none" onclick="exportar()">Exportar Excel</button> <button class="p" onclick="abrir()">+ Novo débito</button></div></div>
+<div class="kp" id="kp"></div></div>
+<div class="pn" id="cb"><div class="ph"><div><h2>Cobranças</h2><p>Filtre os registros ou abra um débito para acompanhar a tratativa.</p></div><span><button class="p" onclick="abrir()">+ Novo</button> <span class="pill" id="rc">0 registros</span></span></div>
+<div id="fl">
+<input data-f="q" placeholder="Buscar NF de venda ou NF Refatura">
+<select data-f="transportadora"></select><select data-f="marketplace"></select><select data-f="refatura"></select><select data-f="motivo"></select><select data-f="status"></select><select data-f="responsavel"></select>
+<label>Emissão de<input type="date" data-f="de"></label><label>até<input type="date" data-f="ate"></label>
+<button onclick="limpar()" style="align-self:end">Limpar filtros</button></div>
+<div class="tw"><table><thead><tr><th>NF de venda / NF Refatura</th><th>Transportadora</th><th>Marketplace</th><th>Motivo</th><th>Emissão</th><th>Vencimento</th><th class="n">Valor</th><th class="n">Saldo em aberto</th><th>Situação</th><th>Responsável</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div id="cc" class="pn" style="display:none"><div class="ph"><div><h2>Conciliação por transportadora</h2><p>Valor original, recebimentos e saldo consolidados (respeita os filtros da aba Cobranças).</p></div></div><div class="tw" id="ct"></div></div>
+<div class="note">Saldo = valor do débito − pagamentos registrados. Indicadores e saldos são recalculados a cada alteração.</div>
+</main></div>
+<div id="ov"><div id="md"></div></div>
+<script>
+const ST=["Pendente","Cobrado","Sem retorno","Contestado","Acordo","Pago"],MOT=["AJUSTE FINANCEIRO","AVARIA DESCARTE","BARRAGEM NÃO DEVOLVIDA","BARRAGEM NÃO ACATADA TRANSPORTE","CANCELAMENTO POR AVARIA","DEVOLUÇÃO AVARIADA","EXTRAVIO PARCIAL","EXTRAVIO TOTAL","MERCADORIA NÃO DEVOLVIDA"];
+const srt=a=>a.sort((x,y)=>x.localeCompare(y,"pt-BR"));
+const TRANSP=srt(["BLZ","DLOG","DOMINALOG RS","DOMINALOG SP","EBAZAR","FARRAPOS RS","FARRAPOS SP","FARTA","ATUAL CARGAS","FLEETCO","FRETEX","JADLOG","LEOMAR","MANDALA","PETRYMAR","SAJOB","SOLÍSTICA","STL SP","THM","TRANSBARBOSA","TRANSLAGUNA","TRANSIGA","TRD","TRILOG","VIX","FEDRIGO","FORMATO","TRANSVANIO","KYRIOS","NOVA ROTA","TRANS SUA LOG"]),MKT=srt(["AMAZON","COLOMBO","LEROY MERLIN","MADEIRA","MAGAZINE LUIZA","MERCADO LIVRE","SHOPEE","SITE CARRARO","VIA","WEB CONTINENTAL","ZEMA"]);
+const CAM=[["nf","NF de venda","text"],["refatura","NF Refatura","text"],["transportadora","Transportadora","sel",TRANSP],["marketplace","Marketplace","sel",MKT],["motivo","Motivo","sel",MOT],["valor","Valor (R$)","number"],["emissao","Data de emissão","date"],["vencimento","Vencimento do boleto","date"],["boleto","Nº do boleto (Financeiro)","text"],["status","Status da cobrança","sel",ST],["responsavel","Responsável","text"],["cobranca","Acompanhamento do Financeiro (última cobrança)","text"]];
+const LST={tratativas:["Tratativas de origem (e-mails, pastas, links)",[["nome","Descrição da tratativa"],["link","Link ou caminho"]]],evidencias:["Evidências anexas",[["nome","Descrição do documento"],["link","Link ou caminho no diretório"]]],contestacoes:["Contestações e respostas",[["data","Data","date"],["texto","Contestação da transportadora"],["resposta","Resposta"],["prazo","Prazo","date"]]],acordos:["Acordos",[["data","Data","date"],["descricao","Condições do acordo"],["valor","Valor acordado","number"],["prazo","Prazo","date"]]],pagamentos:["Pagamentos",[["data","Data","date"],["valor","Valor pago","number"],["forma","Forma / observação"]]]};
+let D=[],db=null,dl=null,as=null,me={name:"Usuário"},cur=null,F={},conf=false;
+const $=s=>document.querySelector(s),ARQ=["tratativas","evidencias"],tam=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.ceil((b||0)/1024)+" KB",esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),hoje=()=>new Date().toISOString().slice(0,10),fd=s=>s?s.split("-").reverse().join("/"):"";
+const soma=a=>(a||[]).reduce((s,x)=>s+(+x.valor||0),0),saldo=d=>Math.max(0,Math.round(((+d.valor||0)-soma(d.pagamentos))*100)/100);
+const venc=d=>saldo(d)>0&&d.vencimento&&d.vencimento<hoje(),cls=s=>"s-"+(s==="Sem retorno"?"Sem":s);
+function lerLocal(){try{D=JSON.parse(localStorage.getItem("debitos")||"[]")}catch(e){D=[]}}
+function gravaLocal(){try{localStorage.setItem("debitos",JSON.stringify(D))}catch(e){}}
+async function init(){
+ try{const u=await claude.use("user");if(u)me=await u.me()}catch(e){}$("#un").textContent=me.name||"Logística · Financeiro";
+ try{dl=await claude.use("downloads");if(dl)$("#bx").style.display=""}catch(e){}
+ try{as=await claude.use("assets")}catch(e){}
+ try{db=await claude.use("db")}catch(e){}
+ if(db){$("#md0").textContent="dados compartilhados";db.collection("debitos").onSnapshot(s=>{D=s.docs.map(x=>({...x.data(),id:x.id}));render()},()=>{db=null;$("#md0").textContent="modo local";lerLocal();render()})}
+ else{$("#md0").textContent="modo local (apenas neste navegador)";lerLocal()}
+ render()}
+function filtrados(){return D.filter(d=>{const q=(F.q||"").toLowerCase();
+ if(q&&![d.nf,d.refatura,d.transportadora,d.observacoes].join(" ").toLowerCase().includes(q))return false;
+ for(const k of["transportadora","marketplace","refatura","motivo","responsavel"])if(F[k]&&d[k]!==F[k])return false;
+ if(F.status){if(F.status==="Vencido"?!venc(d):d.status!==F.status)return false}
+ if(F.de&&(d.emissao||"")<F.de)return false;if(F.ate&&(d.emissao||"9")>F.ate)return false;return true}).sort((a,b)=>(b.emissao||"").localeCompare(a.emissao||""))}
+function opts(k,tit,lista){const s=$('[data-f="'+k+'"]');s.innerHTML='<option value="">'+tit+'</option>'+lista.map(v=>'<option'+(F[k]===v?" selected":"")+'>'+esc(v)+'</option>').join("")}
+function render(){
+ const u=k=>[...new Set(D.map(d=>d[k]).filter(Boolean))].sort();
+ opts("transportadora","Transportadora",TRANSP);opts("marketplace","Marketplace",MKT);opts("refatura","NF Refatura",u("refatura"));opts("motivo","Motivo",MOT);opts("status","Status",[...ST,"Vencido"]);opts("responsavel","Responsável",u("responsavel"));
+ const L=filtrados(),em=L.reduce((s,d)=>s+(+d.valor||0),0),pg=L.reduce((s,d)=>s+soma(d.pagamentos),0),ab=L.reduce((s,d)=>s+saldo(d),0),V=L.filter(venc),c=s=>L.filter(d=>d.status===s&&saldo(d)>0).length;
+ const K=(t,v,i,k,ic)=>'<div class="k '+k+'"><em>'+ic+'</em><span>'+t+'</span><b>'+v+'</b><i>'+i+'</i></div>';
+ $("#kp").innerHTML=K("Saldo em aberto",R(ab),L.filter(d=>saldo(d)>0).length+" com saldo","","▣")+K("Valor recebido",R(pg),L.filter(d=>saldo(d)<=0).length+" quitada(s)","ok","✓")+K("Saldo vencido",R(V.reduce((s,d)=>s+saldo(d),0)),V.length+" vencida(s)","er","!")+K("Valor original",R(em),L.length+" cobrança(s)","","▤")+K("Contestadas",c("Contestado"),"aguardando resolução","pu","⚖")+K("Sem retorno",c("Sem retorno"),"transportadora não respondeu","wa","⏱");$("#rc").textContent=L.length+" registros";conc();
+ $("#tb").innerHTML=L.length?L.map(d=>'<tr onclick="abrir(\''+esc(d.id)+'\')"><td><b>'+esc(d.nf)+'</b>'+(d.refatura?' <span style="color:var(--mu)">/ '+esc(d.refatura)+'</span>':'')+'</td><td>'+esc(d.transportadora)+'</td><td>'+esc(d.marketplace)+'</td><td>'+esc(d.motivo)+'</td><td>'+fd(d.emissao)+'</td><td>'+fd(d.vencimento)+'</td><td class="n">'+R(d.valor)+'</td><td class="n"><b>'+R(saldo(d))+'</b></td><td><span class="b '+cls(d.status)+'">'+esc(d.status)+'</span>'+(venc(d)?'<span class="b s-Venc">Vencido</span>':'')+'</td><td>'+esc(d.responsavel)+'</td></tr>').join(""):'<tr><td colspan="10" class="em">'+(D.length?"Nenhum débito com esses filtros.":"Nenhum débito cadastrado. Clique em “+ Novo débito” para começar.")+'</td></tr>'}
+document.addEventListener("input",e=>{const t=e.target,f=t.dataset.f;
+ if(f!==undefined){F[f]=t.value;if(f==="q"){render();const q=$('[data-f="q"]');q.focus();q.setSelectionRange(99,99)}else render();return}
+ if(!cur||t.dataset.k===undefined)return;const k=t.dataset.k;if(t.dataset.l)cur[t.dataset.l][+t.dataset.i][k]=t.value;else cur[k]=t.value;
+ if(k==="valor"||t.dataset.l==="pagamentos")$("#sd").textContent=R(saldo(cur))});
+function conc(){const L=filtrados(),G={};L.forEach(d=>{const n=d.transportadora||"—",g=G[n]=G[n]||{n:0,v:0,p:0,s:0,vc:0,ct:0,sr:0};g.n++;g.v+=+d.valor||0;g.p+=soma(d.pagamentos);g.s+=saldo(d);if(venc(d))g.vc+=saldo(d);if(d.status==="Contestado"&&saldo(d)>0)g.ct++;if(d.status==="Sem retorno"&&saldo(d)>0)g.sr++});
+ const E=Object.entries(G).sort((a,b)=>b[1].s-a[1].s);
+ $("#ct").innerHTML='<table><thead><tr><th>Transportadora</th><th class="n">Débitos</th><th class="n">Valor original</th><th class="n">Recebido</th><th class="n">Saldo em aberto</th><th class="n">Vencido</th><th class="n">Contestadas</th><th class="n">Sem retorno</th><th class="n">% recuperado</th></tr></thead><tbody>'+(E.length?E.map(([n,g])=>'<tr><td><b>'+esc(n)+'</b></td><td class="n">'+g.n+'</td><td class="n">'+R(g.v)+'</td><td class="n">'+R(g.p)+'</td><td class="n"><b>'+R(g.s)+'</b></td><td class="n" style="color:var(--er)">'+R(g.vc)+'</td><td class="n">'+g.ct+'</td><td class="n">'+g.sr+'</td><td class="n">'+(g.v?Math.round(g.p/g.v*100):0)+'%</td></tr>').join(""):'<tr><td colspan="9" class="em">Sem dados para conciliar.</td></tr>')+'</tbody></table>'}
+function ir(v){document.querySelectorAll(".nv").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#vg").style.display=v==="geral"?"":"none";$("#cb").style.display=v==="conc"?"none":"";$("#cc").style.display=v==="conc"?"":"none";$("#bc").textContent=v==="geral"?"Visão geral":v==="cob"?"Cobranças":"Conciliação"}
+function limpar(){F={};document.querySelectorAll("[data-f]").forEach(e=>e.value="");render()}
+function abrir(id){conf=false;const o=D.find(d=>d.id===id);
+ cur=o?JSON.parse(JSON.stringify(o)):{id:"d"+Date.now().toString(36),status:"Pendente",emissao:hoje(),responsavel:me.name||""};
+ for(const l in LST)cur[l]=cur[l]||[];if(cur.tratativa&&!cur.tratativas.length){cur.tratativas.push({nome:"Tratativa",link:cur.tratativa});delete cur.tratativa}cur.historico=cur.historico||[];form();$("#ov").style.display="flex"}
+function campo(c){const[k,t,ty,o]=c,v=cur[k]==null?"":cur[k];return'<label>'+t+(ty==="sel"?'<select data-k="'+k+'">'+(k==="status"?"":'<option value="">Selecione</option>')+(v&&!o.includes(v)?'<option selected>'+esc(v)+'</option>':'')+o.map(x=>'<option'+(x===v?" selected":"")+'>'+x+'</option>').join("")+'</select>':'<input data-k="'+k+'" type="'+ty+'"'+(ty==="number"?' step="0.01" min="0"':"")+' value="'+esc(v)+'">')+'</label>'}
+function lista(l){const[t,cs]=LST[l];return'<h3>'+t+'</h3>'+cur[l].map((r,i)=>'<div class="li">'+cs.map(([k,n,ty])=>'<label>'+n+'<input data-l="'+l+'" data-i="'+i+'" data-k="'+k+'" type="'+(ty||"text")+'"'+(ty==="number"?' step="0.01"':"")+' value="'+esc(r[k])+'"></label>').join("")+(r.arquivo?'<div><a href="'+esc(r.arquivo.url)+'" target="_blank" rel="noopener">📎 '+esc(r.arquivo.nome)+'</a><br><small>'+tam(r.arquivo.tam)+'</small></div>':'')+'<button class="d" onclick="rm(\''+l+'\','+i+')">Remover</button></div>').join("")+(as&&ARQ.includes(l)?'<label class="bt">+ Anexar arquivos<input type="file" multiple hidden onchange="anexar(\''+l+'\',this.files)"></label> ':'')+'<button onclick="add(\''+l+'\')">+ Adicionar'+(ARQ.includes(l)?" link":"")+'</button>'}
+function form(){const ex=D.some(d=>d.id===cur.id);
+ $("#md").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px">'+(ex?"Débito NF "+esc(cur.nf):"Novo débito")+'</h2><button onclick="fechar()">Fechar</button></div><h3>Dados do débito</h3><div class="g">'+CAM.map(campo).join("")+'</div>'
+ +'<h3>Observações</h3><textarea rows="2" data-k="observacoes">'+esc(cur.observacoes||"")+'</textarea>'
+ +Object.keys(LST).map(lista).join("")+'<p class="sd">Saldo em aberto: <b id="sd">'+R(saldo(cur))+'</b></p>'
+ +'<h3>Histórico de alterações</h3><div class="hs">'+(cur.historico.length?cur.historico.slice().reverse().map(h=>new Date(h.em).toLocaleString("pt-BR")+" · <b>"+esc(h.por)+"</b> · "+esc(h.txt)).join("<br>"):"Sem alterações registradas.")+'</div>'
+ +'<div class="ft"><span>'+(ex?'<button class="d" onclick="excluir()">'+(conf?"Confirmar exclusão":"Excluir")+'</button>':"")+'</span><span id="er" style="color:var(--er)"></span><button class="p" onclick="salvar()">Salvar</button></div>'}
+async function anexar(l,fs){const er=[];for(const f of fs){try{const r=await as.upload(f);cur[l].push({nome:f.name,arquivo:{id:r.id,url:r.url,nome:f.name,tam:r.sizeBytes}})}catch(e){er.push(f.name+": "+(e.code==="unsupported_type"?"tipo de arquivo não aceito (use PDF, imagem, vídeo, texto ou CSV)":e.code==="too_large"?"acima de 20 MB":e.code==="not_granted"||e.code==="not_uploader"?"sem permissão para anexar":e.message||e.code))}}form();if(er.length)$("#er").textContent=er.join(" · ")}
+function add(l){cur[l].push({});form()}function rm(l,i){cur[l].splice(i,1);form()}
+function fechar(){cur=null;$("#ov").style.display="none"}
+async function salvar(){const d=cur;if(!d.nf||!d.transportadora||!(+d.valor>0)){$("#er").textContent="Informe NF, transportadora e valor.";return}
+ const o=D.find(x=>x.id===d.id),h=[],ant=o||{};d.valor=+d.valor;
+ if(saldo(d)<=0)d.status="Pago";else if(d.status==="Pago")d.status="Pendente";
+ if(!o)h.push("Débito cadastrado");else{CAM.concat([["observacoes","Observações"]]).forEach(([k,n])=>{if((ant[k]||"")!=(d[k]||""))h.push(n+": "+(k==="valor"?R(ant[k]):ant[k]||"—")+" → "+(k==="valor"?R(d[k]):d[k]||"—"))});
+  for(const l in LST)if((ant[l]||[]).length!=d[l].length)h.push(LST[l][0]+": "+(ant[l]||[]).length+" → "+d[l].length+" registro(s)")}
+ if(h.length)d.historico.push({em:new Date().toISOString(),por:me.name||"Usuário",txt:h.join("; ")});
+ try{if(db)await db.collection("debitos").doc(d.id).set(d);else{const i=D.findIndex(x=>x.id===d.id);if(i<0)D.push(d);else D[i]=d;gravaLocal();render()}fechar()}catch(e){$("#er").textContent="Não foi possível salvar: "+(e.message||e.code)}}
+async function excluir(){if(!conf){conf=true;form();return}try{if(db)await db.collection("debitos").doc(cur.id).delete();else{D=D.filter(x=>x.id!==cur.id);gravaLocal();render()}fechar()}catch(e){$("#er").textContent="Erro ao excluir."}}
+async function exportar(){const L=filtrados(),W=XLSX.utils.book_new(),S=(n,r)=>XLSX.utils.book_append_sheet(W,XLSX.utils.json_to_sheet(r),n),f=(k,fn)=>L.flatMap(d=>(d[k]||[]).map(x=>fn(d,x)));
+ S("Débitos",L.map(d=>({"NF de venda":d.nf,"NF Refatura":d.refatura,"Transportadora":d.transportadora,"Marketplace":d.marketplace,"Motivo":d.motivo,"Valor":+d.valor,"Data de emissão":fd(d.emissao),"Vencimento":fd(d.vencimento),"Boleto":d.boleto,"Status":d.status,"Vencido":venc(d)?"Sim":"Não","Pago":soma(d.pagamentos),"Saldo em aberto":saldo(d),"Responsável":d.responsavel,"Acompanhamento Financeiro":d.cobranca,"Tratativas de origem":(d.tratativas||[]).map(x=>(x.nome||"")+" "+(x.link||"")).join(" | "),"Observações":d.observacoes})));
+ S("Contestações",f("contestacoes",(d,x)=>({"NF":d.nf,"Transportadora":d.transportadora,"Data":fd(x.data),"Contestação":x.texto,"Resposta":x.resposta,"Prazo":fd(x.prazo)})));
+ S("Acordos",f("acordos",(d,x)=>({"NF":d.nf,"Transportadora":d.transportadora,"Data":fd(x.data),"Condições":x.descricao,"Valor":+x.valor||0,"Prazo":fd(x.prazo)})));
+ S("Pagamentos",f("pagamentos",(d,x)=>({"NF":d.nf,"Transportadora":d.transportadora,"Data":fd(x.data),"Valor":+x.valor||0,"Forma":x.forma})));
+ S("Evidências",f("evidencias",(d,x)=>({"NF":d.nf,"Transportadora":d.transportadora,"Documento":x.nome,"Link":x.link,"Arquivo anexo":x.arquivo?x.arquivo.nome:""})));
+ S("Tratativas",f("tratativas",(d,x)=>({"NF":d.nf,"Transportadora":d.transportadora,"Tratativa":x.nome,"Link":x.link,"Arquivo anexo":x.arquivo?x.arquivo.nome:""})));
+ S("Histórico",f("historico",(d,x)=>({"NF":d.nf,"Data/hora":new Date(x.em).toLocaleString("pt-BR"),"Responsável":x.por,"Alteração":x.txt})));
+ try{await dl.save({filename:"debitos_transportadoras_"+hoje()+".xlsx",data:new Blob([XLSX.write(W,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})})}catch(e){}}
+ir("geral");init();
+</script></body></html>
